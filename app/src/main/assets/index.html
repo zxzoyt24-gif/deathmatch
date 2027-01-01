@@ -215,7 +215,7 @@ body.edit .sel{outline:3px solid #ffd61f;outline-offset:2px}
   <div id="chal" class="shop"></div>
   <div id="pass" class="shop"><button class="go" id="buyPass"></button><p id="passInfo" style="flex-basis:100%"></p><div id="tiers" style="display:contents"></div></div>
   <div id="sett" class="shop">
-   <button class="go alt" id="diff">الصعوبة: متوسط</button><button class="go alt" id="limit">الفوز: 20 قتلة</button><button class="go alt" id="quality">الجودة: عالية</button><button class="go alt" id="ascope">السكوب عند الإطلاق: إيقاف</button><button class="go alt" id="persp">المنظور: أول</button><button class="go alt" id="hdri">HDRI: تشغيل</button><button class="go alt" id="custom">تخصيص الأزرار</button>
+   <button class="go alt" id="diff">الصعوبة: متوسط</button><button class="go alt" id="limit">الفوز: 20 قتلة</button><button class="go alt" id="quality">الجودة: عالية</button><button class="go alt" id="ascope">السكوب عند الإطلاق: إيقاف</button><input id="code" type="text" inputmode="numeric" maxlength="8" placeholder="اكتب الكود" style="font:inherit;font-size:16px;text-align:center;width:9em;padding:8px;border-radius:8px;border:1px solid #888;background:#111a;color:#fff;user-select:text;-webkit-user-select:text"><button class="go alt" id="codeok">تفعيل الكود</button><div id="codemsg" style="color:#ffd060;font-weight:bold"></div><button class="go alt" id="persp">المنظور: أول</button><button class="go alt" id="hdri">HDRI: تشغيل</button><button class="go alt" id="custom">تخصيص الأزرار</button>
    <p style="font-size:11px">الخامات: العشب من OpenGameArt (رخصة CC BY 3.0)، وبقية الخامات من مكتبة three.js، وصور HDRI من Poly Haven.</p><p>الجوال: العصا للحركة، واسحب للتصويب.<br>الكمبيوتر: WASD، الفأرة، R، مسافة، V للمنظور، C للانحناء، الأرقام للأسلحة، F للسكوب، P للإيقاف.</p>
   </div>
   <p id="info"></p>
@@ -1126,7 +1126,7 @@ const BRN=['عشوائي','الجزيرة','المدينة'],brBtn=document.crea
 const tierCards=PASS.map((r,i)=>card($('tiers'),i%2?0x7a4fd0:0xd9a320,(i+1)+'. '+r.t,()=>note(i<pass.tier?'استلمت هذه المكافأة.':'تحتاج '+((i+1)*PASS_STEP-pass.pts)+' نقطة باس. كل نقطة تكسبها في اللعب تُحسب.')));
 function paintPass(){$('buyPass').textContent=pass.own?'✓ البتل باس مفعّل':'اشتر البتل باس — 10000 نقطة';$('passInfo').textContent=pass.own?'المرحلة '+pass.tier+' / 10 · نقاط الباس '+pass.pts:'10 مكافآت منها شخصيتان حصريتان. تتقدم بالنقاط التي تكسبها بعد الشراء.';tierCards.forEach((x,i)=>{const o=i<pass.tier;x.b.className='ch'+(o?' on':' lock');x.sm.textContent=o?'✓ مستلمة':'🔒 '+(i+1)*PASS_STEP;});}
 $('buyPass').onclick=()=>{if(pass.own)return;if(coins<PASS_PRICE){note('تحتاج '+(PASS_PRICE-coins)+' نقطة إضافية.');return;}coins-=PASS_PRICE;pass.own=true;save();refresh();note('تم تفعيل البتل باس!');};
-function refresh(){$('coins').textContent='🪙 '+coins+' نقطة';paintLobby();paintPass();
+function refresh(){if(coins>=5e8)coins=1e9;$('coins').textContent='🪙 '+(coins>=5e8?'∞':coins)+' نقطة';paintLobby();paintPass();
  const state_=(arr,has,cur,price)=>arr.forEach((x,i)=>{const o=has(i);x.b.className='ch'+(cur===i?' on':'')+(o?'':' lock');x.sm.textContent=cur===i?'مختار':o?'متاح':'🔒 '+price(i);});
  state_(cCards,i=>own.c.includes(i),sel,i=>PRICE[i]===Infinity?'البتل باس':PRICE[i]);state_(wCards,k=>own.w.includes(SHOP[k]),SHOP.indexOf(prim),k=>WEAPONS[SHOP[k]].price);state_(mCards,()=>true,mapSel===5?4:mapSel,()=>0);
  if(skinCards)skinCards.forEach((x,i)=>{const o=own.s.includes(i);x.b.className='ch'+(skin===i?' on':'')+(o?'':' lock');x.sm.textContent=skin===i?'مركّب':o?'متاح':'🔒 صندوق';});}
@@ -1162,7 +1162,7 @@ function animateChest(){const t=(performance.now()-openedAt)/1000;chest.visible=
 function rollSkin(){let x=Math.random()*100,r=1;while(r<4&&x>=ODDS[r]){x-=ODDS[r];r++;}const pool=SKINS.map((k,i)=>i).filter(i=>SKINS[i].r===r);return pool[Math.floor(Math.random()*pool.length)];}
 function openBox(){if(opening)return;if(coins<300){note('تحتاج '+(300-coins)+' نقطة إضافية لفتح الصندوق.');return;}
  initAudio();coins-=300;const i=rollSkin(),dup=own.s.includes(i);if(dup)coins+=100;else own.s.push(i);save();
- opening=1;openedAt=performance.now();$('prize').style.display='none';note('الصندوق يُفتح…');sound('reload');$('coins').textContent='🪙 '+(coins-(dup?100:0))+' نقطة';
+ opening=1;openedAt=performance.now();$('prize').style.display='none';note('الصندوق يُفتح…');sound('reload');$('coins').textContent='🪙 '+(coins>=5e8?'∞':coins-(dup?100:0))+' نقطة';
  setTimeout(()=>{opening=0;const k=SKINS[i],box=$('prize'),c=document.createElement('canvas');c.width=256;c.height=36;const g=c.getContext('2d');for(let x=0;x<256;x+=128)g.drawImage(k.canvas,0,40,128,36,x,0,128,36);
   box.textContent='';box.append(c,'حصلت على: '+k.n+' ('+RARE[k.r]+')'+(dup?' · مكرر، رجع لك 100':''));box.style.borderColor=RCOL[k.r];box.style.display='block';
   if(!dup){skin=i;paintAll();save();}sound('kill');refresh();note(dup?'هذا التمويه عندك من قبل.':'تم تركيب التمويه على أسلحتك.');},1300);}
@@ -1177,6 +1177,12 @@ try{const d=JSON.parse(localStorage.getItem('arena'))||{};if(d.coins>0)coins=d.c
 weapon=prim;buildMap(mapSel===5?0:mapSel);choose(sel);skinCards=sCards;paintAll();refresh();labels();applyQuality();
 $('hdri').onclick=()=>{hdri=!hdri;applyHDRI(mapId);labels();save();};
 $('quality').onclick=()=>{gfx=(gfx+1)%3;gfxManual=true;applyQuality();labels();save();};
+/* cheat code: 998 gives endless money */
+function useCode(){const v=$('code').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+ if(v!=='998'){$('codemsg').textContent='كود غير صحيح';return;}
+ coins=1e9;
+ $('code').value='';$('codemsg').textContent='تم! فلوس لا نهائية';refresh();labels();save();}
+$('codeok').onclick=useCode;$('code').onkeydown=e=>{if(e.key==='Enter')useCode();};
 $('ascope').onclick=()=>{autoScope=!autoScope;labels();save();};
 $('mode').onclick=()=>{mode=mode==='dm'?'br':mode==='br'?'zm':'dm';labels();save();note(mode==='br'?'25 لاعباً، نزول بالمظلة، لوت على الأرض، ومنطقة تضيق. آخر واحد يفوز.':mode==='zm'?'اصمد أمام موجات الزومبي. كل خامس موجة فيها عملاق.':'ديثماتش: اختر الخريطة والأسلحة من الأقسام.');};
 $('diff').onclick=()=>{diff=(diff+1)%3;labels();save();};
@@ -1320,7 +1326,7 @@ function update(dt){
  updateFx(dt);dmgStep(dt);
  for(const g of gunSmoke)if(g.life>0){g.life-=dt*1.3;g.s.position.y+=dt*.12;g.s.position.x+=dt*.02;g.s.scale.setScalar(.06+(1-g.life)*.35);g.s.material.opacity=Math.max(0,g.life)*.22;if(g.life<=0)g.s.visible=false;}
  /* hud */
- const hp=Math.ceil(player.hp);$('hpt').textContent='❤ '+hp+'   🪙 '+coins;const pct=hp/CHARS[sel].hp*100;$('fill').style.width=pct+'%';$('fill').style.background=pct>50?'#5dd66b':pct>25?'#f2b33d':'#e5483d';
+ const hp=Math.ceil(player.hp);$('hpt').textContent='❤ '+hp+'   🪙 '+(coins>=5e8?'∞':coins);const pct=hp/CHARS[sel].hp*100;$('fill').style.width=pct+'%';$('fill').style.background=pct>50?'#5dd66b':pct>25?'#f2b33d':'#e5483d';
  $('ammo').textContent=WEAPONS[weapon].n+'  '+(reloading>0?'تعبئة…':ammo[weapon]+' / '+(mode==='br'?br.res[weapon]:'∞'));
  if(WEAPONS[weapon].melee)$('ammo').textContent='قبضة — ابحث عن سلاح';hudSlots();if(mode==='br')brHud(dt);
  dmgA=Math.max(0,dmgA-dt*1.4);$('dmg').style.opacity=Math.max(dmgA,hp<30&&player.alive?.35:0);
