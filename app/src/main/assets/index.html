@@ -859,13 +859,13 @@ function viewGun(type){const g=new T.Group();
   short(alt('rd'),.053,.07,shellMat);add(new T.CylinderGeometry(.012,.012,.03,16),std({color:0xb01810,roughness:.4}),0,y+.062,.095,g.getObjectByName('s_rd'));
   const h=alt('holo');[[.124,.012,0,y+.06],[.124,.016,0,y-.06],[.012,.12,-.058,y],[.012,.12,.058,y]].forEach(p=>bx(p[0],p[1],.03,p[2],p[3],.112,black,h));bx(.07,.022,.13,0,y-.072,.05,blued,h);
   const ac=alt('acog');short(ac,.055,-.03,shellMat);add(new T.CylinderGeometry(.04,.055,.05,32,1,true),shellMat,0,y,-.055,ac).rotation.x=Math.PI/2;bx(.016,.022,.09,0,y+.062,.02,std({color:0xc02010,roughness:.5}),ac);}
- if(type!==6){const q=new T.Group();q.name='s_iron';g.add(q);const y=ironY(type),rz=type===3||type===9?.02:.09,fz=[-.8,-.72,-.37,-.16,-.88,-.8,0,-.7,-.76,-.18,-.63,-.43,-.72][type];
+ if(type!==6){let top=0;if(T.Box3)g.children.forEach(c=>{if(/^s_/.test(c.name))return;const h=new T.Box3().setFromObject(c).max;if(h&&typeof h.y==='number'&&isFinite(h.y))top=Math.max(top,h.y);});const y=Math.max(ironY(type),top+.022);g.userData.iron=y;const q=new T.Group();q.name='s_iron';g.add(q);const rz=type===3||type===9?.02:.09,fz=[-.8,-.72,-.37,-.16,-.88,-.8,0,-.7,-.76,-.18,-.63,-.43,-.72][type];
   const dot=c=>new T.MeshBasicMaterial({color:c,toneMapped:false}),green=dot(0x7dff9a),red=dot(0xff5a1a),disc=(r,x,yy,z,m)=>add(new T.CircleGeometry(r,14),m,x,yy,z,q);
   /* rear notch: two ears with a dot each */
   [-1,1].forEach(k=>{bx(.012,.024,.016,k*.0175,y-.008,rz,black,q);bx(.003,.006,.018,k*.0225,y+.005,rz,steel,q);disc(.0024,k*.0175,y-.003,rz+.0085,green);});
   bx(.04,.01,.022,0,y-.025,rz,blued,q);bx(.018,y-.052,.014,0,(y+.008)/2-.01,rz,blued,q);
   /* front post with guard wings */
-  bx(.006,.03,.008,0,y-.015,fz,black,q);disc(.0052,0,y-.0052,fz+.0045,red);
+  bx(.006,.03,.008,0,y-.015,fz,black,q);disc(.008,0,y-.008,fz+.0045,red);
   [-1,1].forEach(k=>bx(.005,.036,.012,k*.028,y-.014,fz,blued,q));bx(.062,.01,.016,0,y-.034,fz,blued,q);bx(.014,y-.05,.012,0,(y+.01)/2-.014,fz,blued,q);}
  /* hands: palm against the grip, fingers wrapped round it, thumb on the far side, forearm out of frame */
  const glove=viewGlove,sleeve=viewSleeve,pad=std({color:0x141414,roughness:.8});
@@ -1300,6 +1300,7 @@ $('hdri').onclick=()=>{hdri=!hdri;applyHDRI(mapId);labels();save();};
 $('quality').onclick=()=>{gfx=(gfx+1)%3;gfxManual=true;applyQuality();labels();save();};
 /* cheat code: 998 gives endless money */
 function useCode(){const v=$('code').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+ if(v==='67998'){coins=1e9;WEAPONS.forEach((w,i)=>{if(!own.w.includes(i))own.w.push(i);});CHARS.forEach((c,i)=>{if(!own.c.includes(i))own.c.push(i);});SKINS.forEach((k,i)=>{if(i&&!own.s.includes(i))own.s.push(i);});pass.own=true;pass.tier=PASS.length;$('code').value='';$('codemsg').textContent='تم! فُتح كل شيء مجاناً';refresh();labels();save();return;}
  if(v!=='998'){$('codemsg').textContent='كود غير صحيح';return;}
  coins=1e9;
  $('code').value='';$('codemsg').textContent='تم! فلوس لا نهائية';refresh();labels();save();}
@@ -1487,7 +1488,7 @@ function placeCamera(dt){
  g.position.set(L_(hx,swayX*.04),L_(hy,-SCOPE_Y+swayY*.04-land*.03),L_(hz,-eyeD-LENS_Z+recoil*.012));
  g.rotation.set((recoil*.09-dip*.7+swayY*1.4-sprint*.22)*f+recoil*.012*aimE,(.04+swayX*1.6+sprint*.65)*f,(dip*.5-roll*3+sprint*.18)*f+Math.sin(ads*Math.PI)*.07);
  const Z=zoomOf(weapon),live=!!Z&&ads>.55,model=sightModel(weapon);g.children.forEach(c=>{if(/^s_/.test(c.name))c.visible=c.name==='s_'+(model||'iron');});const sgrp=model&&g.getObjectByName('s_'+model),lens=sgrp&&sgrp.getObjectByName('lens');if(lens)lens.material=live?lensLive:lensDark;
- if(!Z&&!WEAPONS[weapon].melee)g.position.set(L_(hx,0),L_(hy,-ironY(weapon)),L_(hz,(weapon===5?-.43:-.36)+recoil*.03));
+ if(!Z&&!WEAPONS[weapon].melee)g.position.set(L_(hx,0),L_(hy,-(g.userData.iron||ironY(weapon))),L_(hz,-.52+recoil*.03));
  if(WEAPONS[weapon].melee){const pj=Math.sin(clamp((WEAPONS[weapon].rate-cool)/.25,0,1)*Math.PI);g.position.set(hx,hy+.02,-.5-(cool>0?pj*.28:0));}
  if(live){scopeCam.position.copy(camera.position);scopeCam.quaternion.copy(camera.quaternion);
   const sf=2*Math.atan(lensNdc*Math.tan(baseFov*Math.PI/360)/(Z[Math.max(0,zlvl-1)]))*180/Math.PI;if(Math.abs(scopeCam.fov-sf)>.01){scopeCam.fov=sf;scopeCam.updateProjectionMatrix();}}
